@@ -103,9 +103,30 @@ class LabTests(unittest.TestCase):
         self.assertEqual(result["absolute_lift_percentage_points"], 25)
         self.assertEqual(result["illustrative_incremental_contribution_minor"], 20000)
         self.assertEqual(result["illustrative_roi_percent"], 100)
+        self.assertEqual(result["break_even"], {
+            "treatment_conversions_required": 2, "achievable_at_current_volume": True,
+        })
         data.append({**data[0], "group": "control"})
         with self.assertRaisesRegex(ValueError, "repeated assignment"):
             lab.measurement(data, self.policy)
+
+    def test_break_even_uses_scaled_control_rate_and_handles_unreachable_targets(self):
+        data = self.fixture("measurement")
+        data.remove(next(row for row in data if row["group"] == "control" and not row["converted"]))
+        self.policy["measurement"] |= {"contribution_per_conversion_minor": 150, "workflow_cost_minor": 100}
+        self.assertEqual(lab.measurement(data, self.policy)["break_even"], {
+            "treatment_conversions_required": 2, "achievable_at_current_volume": True,
+        })
+
+        self.policy["measurement"]["workflow_cost_minor"] = 600
+        self.assertEqual(lab.measurement(data, self.policy)["break_even"], {
+            "treatment_conversions_required": 6, "achievable_at_current_volume": False,
+        })
+
+        self.policy["measurement"]["contribution_per_conversion_minor"] = 0
+        self.assertEqual(lab.measurement(data, self.policy)["break_even"], {
+            "treatment_conversions_required": None, "achievable_at_current_volume": False,
+        })
 
     def test_default_cli_runs_the_four_modes(self):
         output = subprocess.check_output(

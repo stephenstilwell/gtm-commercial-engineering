@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from fractions import Fraction
 from hashlib import sha256
 import json
+from math import ceil
 from pathlib import Path
 import re
 import sqlite3
@@ -241,10 +242,15 @@ def measurement(data, policy):
     lift = rates["treatment"] - rates["control"]
     incremental = lift * assigned["treatment"]
     assumptions = policy["measurement"]
-    contribution = incremental * assumptions["contribution_per_conversion_minor"]
+    contribution_per_conversion = assumptions["contribution_per_conversion_minor"]
+    contribution = incremental * contribution_per_conversion
     cost = assumptions["workflow_cost_minor"]
     if cost <= 0:
         raise ValueError("ROI calculation requires a positive workflow cost")
+    break_even_conversions = None
+    if contribution_per_conversion > 0:
+        baseline = rates["control"] * assigned["treatment"]
+        break_even_conversions = ceil(baseline + Fraction(cost) / Fraction(contribution_per_conversion))
     return {
         "groups": {
             group: {
@@ -260,6 +266,12 @@ def measurement(data, policy):
         "illustrative_incremental_contribution_minor": round(contribution),
         "workflow_cost_minor": cost,
         "illustrative_roi_percent": float((contribution - cost) / cost * 100),
+        "break_even": {
+            "treatment_conversions_required": break_even_conversions,
+            "achievable_at_current_volume": (
+                break_even_conversions is not None and break_even_conversions <= assigned["treatment"]
+            ),
+        },
     }
 
 
