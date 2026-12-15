@@ -45,3 +45,11 @@ Suggest a resource, report outdated information, propose a tutorial, submit an o
 Thanks to Elias Stråvik for [Learn GTM Engineering](https://github.com/eliasstravik/learn-gtm-engineering), [Open Source GTM](https://github.com/eliasstravik/open-source-gtm), and [Awesome GTM Engineering](https://github.com/eliasstravik/awesome-gtm-engineering). The [handbook audit](docs/maintainer/handbook-audit.md) describes how those three projects informed this structure.
 
 Maintained by Stephen Stilwell at [Useful in Practice](https://stephenstilwell.com/). Original code and machine configuration use MIT. Original prose, diagrams, and educational fixtures use CC BY 4.0. See [licensing and attribution](LICENSING.md).
+
+---
+
+**Built by Stephen Stilwell**
+
+GTM Engineering · Product Storytelling · Commercial Systems
+
+[Website](https://stephenstilwell.com/) · [LinkedIn](https://www.linkedin.com/in/stilwellstephen/) · [GitHub](https://github.com/stephenstilwell) · [GTM Workbench](https://gtm-workbench-beta.vercel.app/)
